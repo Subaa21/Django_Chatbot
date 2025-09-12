@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - AI Chatbot</title>
+    <style>
+        :root {
+            --primary-bg: #181a20;
+            --card-bg: #23242b;
+            --border: #232b3a;
+            --text-primary: #f4f4f8;
+            --text-secondary: #b0b0c3;
+            --text-muted: #6f6f6f;
+            --accent: #10a37f;
+            --input-bg: #2d2e35;
+            --error: #dc3545;
+            --success: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .auth-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .password-strength {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .strength-indicator {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .strength-bar {
+            height: 3px;
+            border-radius: 2px;
+            background: var(--border);
+            flex: 1;
+            transition: background 0.2s;
+        }
+
+        .strength-bar.active {
+            background: var(--accent);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-bottom: 24px;
+        }
+
+        .auth-btn:hover {
+            background: #0d8c6c;
+            transform: translateY(-1px);
+        }
+
+        .auth-btn:active {
+            transform: translateY(0);
+        }
+
+        .auth-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-links {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .auth-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .auth-link:hover {
+            color: #0d8c6c;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--error);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .form-requirements {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .requirement.valid {
+            color: var(--success);
+        }
+
+        .requirement-icon {
+            font-size: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 32px 24px;
+            }
+            
+            .auth-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join the AI Chatbot community today</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'error' %}error-message{% elif message.tags == 'success' %}success-message{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" id="signupForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input" 
+                        placeholder="Choose a username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email (Optional)</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input" 
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input" 
+                        placeholder="Create a password"
+                        required
+                        autocomplete="new-password"
+                    >
+                    <div class="password-strength">
+                        <div class="strength-indicator">
+                            <div class="strength-bar" id="strengthBar1"></div>
+                            <div class="strength-bar" id="strengthBar2"></div>
+                            <div class="strength-bar" id="strengthBar3"></div>
+                            <div class="strength-bar" id="strengthBar4"></div>
+                        </div>
+                        <div class="form-requirements">
+                            <div class="requirement" id="lengthReq">
+                                <span class="requirement-icon">○</span>
+                                At least 6 characters
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        id="confirm_password" 
+                        name="confirm_password" 
+                        class="form-input" 
+                        placeholder="Confirm your password"
+                        required
+                        autocomplete="new-password"
+                    >
+                    <div id="passwordMatch" class="form-requirements" style="display: none;">
+                        <div class="requirement" id="matchReq">
+                            <span class="requirement-icon">○</span>
+                            Passwords match
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-btn" id="submitBtn">Create Account</button>
+            </form>
+
+            <div class="auth-links">
+                <p>Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const submitBtn = document.getElementById('submitBtn');
+        const form = document.getElementById('signupForm');
+
+        // Password strength checking
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const lengthReq = document.getElementById('lengthReq');
+            const lengthValid = password.length >= 6;
+
+            // Update length requirement
+            if (lengthValid) {
+                lengthReq.classList.add('valid');
+                lengthReq.querySelector('.requirement-icon').textContent = '✓';
+            } else {
+                lengthReq.classList.remove('valid');
+                lengthReq.querySelector('.requirement-icon').textContent = '○';
+            }
+
+            // Update strength bars
+            const strengthBars = document.querySelectorAll('.strength-bar');
+            strengthBars.forEach(bar => bar.classList.remove('active'));
+
+            if (password.length >= 6) {
+                document.getElementById('strengthBar1').classList.add('active');
+            }
+            if (password.length >= 8) {
+                document.getElementById('strengthBar2').classList.add('active');
+            }
+            if (password.length >= 10 && /[A-Z]/.test(password)) {
+                document.getElementById('strengthBar3').classList.add('active');
+            }
+            if (password.length >= 12 && /[A-Z]/.test(password) && /[0-9]/.test(password)) {
+                document.getElementById('strengthBar4').classList.add('active');
+            }
+
+            checkPasswordMatch();
+        });
+
+        // Password confirmation checking
+        confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+
+        function checkPasswordMatch() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            const passwordMatchDiv = document.getElementById('passwordMatch');
+            const matchReq = document.getElementById('matchReq');
+
+            if (confirmPassword.length > 0) {
+                passwordMatchDiv.style.display = 'block';
+                
+                if (password === confirmPassword && password.length >= 6) {
+                    matchReq.classList.add('valid');
+                    matchReq.querySelector('.requirement-icon').textContent = '✓';
+                } else {
+                    matchReq.classList.remove('valid');
+                    matchReq.querySelector('.requirement-icon').textContent = '○';
+                }
+            } else {
+                passwordMatchDiv.style.display = 'none';
+            }
+
+            updateSubmitButton();
+        }
+
+        function updateSubmitButton() {
+            const username = document.getElementById('username').value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            const isValid = username.length > 0 && 
+                           password.length >= 6 && 
+                           password === confirmPassword;
+            
+            submitBtn.disabled = !isValid;
+        }
+
+        // Form validation
+        form.addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (!username) {
+                e.preventDefault();
+                alert('Please enter a username');
+                return false;
+            }
+
+            if (password.length < 6) {
+                e.preventDefault();
+                alert('Password must be at least 6 characters long');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match');
+                return false;
+            }
+        });
+
+        // Update submit button on all inputs
+        document.getElementById('username').addEventListener('input', updateSubmitButton);
+
+        // Auto-focus on first input
+        document.getElementById('username').focus();
+    </script>
+</body>
+</html>
