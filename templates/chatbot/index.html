@@ -275,7 +275,7 @@
             width: 100%;
             min-height: 50px;
             max-height: 120px;
-            padding: 14px 50px 14px 16px;
+            padding: 14px 90px 14px 50px;
             border: 1px solid var(--border);
             border-radius: 25px;
             background: var(--input-bg);
@@ -292,6 +292,38 @@
 
         .chat-input::placeholder {
             color: var(--text-muted);
+        }
+
+        .input-actions {
+            position: absolute;
+            left: 8px;
+            bottom: 8px;
+            display: flex;
+            gap: 4px;
+        }
+
+        .file-upload-btn {
+            width: 34px;
+            height: 34px;
+            background: var(--sidebar-hover);
+            border: none;
+            border-radius: 50%;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .file-upload-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .file-upload-input {
+            display: none;
         }
 
         .send-btn {
@@ -318,6 +350,66 @@
         .send-btn:disabled {
             background: var(--text-muted);
             cursor: not-allowed;
+        }
+
+        /* File upload preview */
+        .file-preview {
+            display: none;
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            background: var(--sidebar-hover);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .file-preview.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .file-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .file-remove:hover {
+            background: var(--delete-btn);
+            color: white;
         }
 
         /* Loading indicator */
@@ -552,12 +644,35 @@
             </div>
 
             <div class="chat-input-container">
-                <form class="chat-input-form" onsubmit="sendMessage(event)">
+                <!-- File Preview -->
+                <div class="file-preview" id="filePreview">
+                    <div class="file-icon" id="fileIcon">📄</div>
+                    <div class="file-info">
+                        <div class="file-name" id="fileName"></div>
+                        <div class="file-size" id="fileSize"></div>
+                    </div>
+                    <button type="button" class="file-remove" onclick="removeFile()" title="Remove file">✕</button>
+                </div>
+                
+                <form class="chat-input-form" onsubmit="sendMessage(event)" enctype="multipart/form-data">
                     <div class="input-wrapper">
+                        <div class="input-actions">
+                            <button type="button" class="file-upload-btn" onclick="document.getElementById('fileInput').click()" title="Upload file">
+                                📎
+                            </button>
+                        </div>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            name="fileInput" 
+                            class="file-upload-input"
+                            accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+                            onchange="handleFileSelect(event)"
+                        >
                         <textarea 
                             id="messageInput" 
                             class="chat-input" 
-                            placeholder="Type your message here..." 
+                            placeholder="Type your message here or upload a file..." 
                             rows="1"
                             onkeydown="handleKeyPress(event)"
                         ></textarea>
@@ -586,6 +701,7 @@
         let currentSessionId = '{{ current_session.id }}';
         let isTyping = false;
         let currentRenameSessionId = null;
+        let selectedFile = null;
 
         // Auto-resize textarea
         const messageInput = document.getElementById('messageInput');
@@ -601,16 +717,83 @@
             }
         }
 
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB');
+                return;
+            }
+
+            selectedFile = file;
+            showFilePreview(file);
+        }
+
+        function showFilePreview(file) {
+            const preview = document.getElementById('filePreview');
+            const icon = document.getElementById('fileIcon');
+            const name = document.getElementById('fileName');
+            const size = document.getElementById('fileSize');
+
+            // Set icon based on file type
+            const ext = file.name.split('.').pop().toLowerCase();
+            switch(ext) {
+                case 'pdf':
+                    icon.textContent = '📕';
+                    break;
+                case 'doc':
+                case 'docx':
+                    icon.textContent = '📘';
+                    break;
+                case 'txt':
+                    icon.textContent = '📄';
+                    break;
+                case 'png':
+                case 'jpg':
+                case 'jpeg':
+                    icon.textContent = '🖼️';
+                    break;
+                default:
+                    icon.textContent = '📎';
+            }
+
+            name.textContent = file.name;
+            size.textContent = formatFileSize(file.size);
+            preview.classList.add('show');
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreview').classList.remove('show');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
         async function sendMessage(event) {
             if (event) event.preventDefault();
             
             const messageInput = document.getElementById('messageInput');
             const message = messageInput.value.trim();
             
-            if (!message || isTyping) return;
+            if (!message && !selectedFile) return;
+            if (isTyping) return;
             
             // Add user message to chat
-            addMessage(message, true);
+            let displayMessage = message;
+            if (selectedFile) {
+                displayMessage = message ? `${message} [📎 ${selectedFile.name}]` : `[📎 ${selectedFile.name}]`;
+            }
+            addMessage(displayMessage, true);
+            
             messageInput.value = '';
             messageInput.style.height = 'auto';
             
@@ -619,7 +802,8 @@
             
             try {
                 const formData = new FormData();
-                formData.append('message', message);
+                if (message) formData.append('message', message);
+                if (selectedFile) formData.append('fileInput', selectedFile);
                 formData.append('session_id', currentSessionId);
                 
                 const response = await fetch('/send_message/', {
@@ -642,9 +826,17 @@
                     addMessage('Sorry, I encountered an error. Please try again.', false);
                 }
                 
+                // Clear file selection after sending
+                if (selectedFile) {
+                    removeFile();
+                }
+                
             } catch (error) {
                 console.error('Error:', error);
                 addMessage('Sorry, I encountered an error. Please try again.', false);
+                if (selectedFile) {
+                    removeFile();
+                }
             } finally {
                 hideTypingIndicator();
             }
