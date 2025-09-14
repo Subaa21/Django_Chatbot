@@ -109,7 +109,6 @@ django-gemini-chatbot/
 └── 📄 README.md                 # This file
 ```
 
-## 🎨 Screenshots
 
 ### Desktop View
 
@@ -187,15 +186,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 * [Google Gemini AI](https://ai.google.dev/) for the powerful AI model
 * [Django](https://www.djangoproject.com/) for the robust web framework
 * The open-source community for inspiration and tools
-
-## 📞 Support
-
-If you have any questions or run into issues:
-
-* 📧 **Email**: [dilan4524melvin@gmail.com](mailto:dilan4524melvin@gmail.com)
-* 💼 **LinkedIn**: [T. Dilan Melvin](https://www.linkedin.com/in/t-dilan-melvin/)
-* 🐛 **Issues**: [GitHub Issues](https://github.com/dilanmelvin/Django_Chatbot/issues)
-* 💬 **Discussions**: [GitHub Discussions](https://github.com/dilanmelvin/Django_Chatbot/discussions)
 
 ---
 
